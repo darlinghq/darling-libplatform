@@ -27,22 +27,30 @@
 #include <platform/string.h>
 
 /* Compat macros for primitives */
+#undef bzero
 #define bzero            _platform_bzero
 #define memchr           _platform_memchr
 #define memcmp           _platform_memcmp
+#undef memmove
 #define memmove          _platform_memmove
+#undef memccpy
 #define memccpy          _platform_memccpy
+#undef memset
 #define memset           _platform_memset
 #define memset_pattern4  _platform_memset_pattern4
 #define memset_pattern8  _platform_memset_pattern8
 #define memset_pattern16 _platform_memset_pattern16
 #define strchr           _platform_strchr
 #define strcmp           _platform_strcmp
+#undef strcpy
 #define strcpy           _platform_strcpy
+#undef strlcat
 #define strlcat          _platform_strlcat
+#undef strlcpy
 #define strlcpy          _platform_strlcpy
 #define strlen           _platform_strlen
 #define strncmp          _platform_strncmp
+#undef strncpy
 #define strncpy          _platform_strncpy
 #define strnlen          _platform_strnlen
 #define strstr           _platform_strstr

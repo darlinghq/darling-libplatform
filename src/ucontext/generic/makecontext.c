@@ -48,7 +48,9 @@
  */
 
 #define _XOPEN_SOURCE 600L
+#ifndef _DARWIN_C_SOURCE
 #define _DARWIN_C_SOURCE
+#endif
 #include <ucontext.h>
 #include <errno.h>
 

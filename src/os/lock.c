@@ -992,7 +992,7 @@ typedef struct os_once_gate_s {
 #define OS_ONCE_INIT ((uintptr_t)0l)
 #define OS_ONCE_DONE (~(uintptr_t)0l)
 
-#if defined(__i386__) || defined(__x86_64__)
+#if defined(__i386__) || defined(__x86_64__) || defined(__ppc__)
 #define OS_ONCE_USE_QUIESCENT_COUNTER 0
 #else
 #define OS_ONCE_USE_QUIESCENT_COUNTER 1

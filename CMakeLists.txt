@@ -106,8 +106,26 @@ set(platform_sources
 	src/ucontext/generic/swapcontext.c
 )
 
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake): the same C files, the OSAtomic functions in C,
+# and the setjmp family in assembly. The rest of the per-architecture assembly (_sigtramp, the
+# ucontext routines, cache control) has no ppc version yet.
+set(platform_ppc_sources
+	${platform_sources}
+	src/atomics/ppc/OSAtomic.c
+	src/atomics/ppc/atomic_8.c
+	src/cachecontrol/ppc/cache.c
+	src/setjmp/ppc/_setjmp.s
+	src/setjmp/ppc/setjmp.s
+	src/setjmp/ppc/_longjmp.s
+	src/setjmp/ppc/longjmp.s
+)
+
 set(DYLIB_INSTALL_NAME "/usr/lib/system/libsystem_platform.dylib")
-add_circular(platform FAT
+add_circular(platform FAT PPC
+	PPC_SIBLINGS system_kernel
+	PPC_SOURCES ${platform_ppc_sources}
+	# the C library names of the string functions (the Intel slices have them in assembly)
+	PPC_LINK_OPTIONS -alias_list ${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform.aliases -alias_list ${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform-ppc.aliases
 	SOURCES ${platform_sources}
 	OBJECTS ${platform_arch_objects}
 	LINK_FLAGS "-Wl,-alias_list,${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform.aliases"

@@ -50,6 +50,17 @@ typedef int sigjmp_buf[_JBLEN + 1];
 typedef int jmp_buf[_JBLEN];
 typedef int sigjmp_buf[_JBLEN + 1];
 
+#elif defined(__ppc__)
+
+/*
+ * _JBLEN is the number of ints of the 32-bit PowerPC jmp_buf of Mac OS X 10.5: the general purpose
+ * and floating point registers, the vector registers and the signal state, in 192 ints. The
+ * routines (src/setjmp/ppc) use the first 472 bytes of it.
+ */
+#define _JBLEN (26 + 18 * 2 + 129 + 1)
+typedef int jmp_buf[_JBLEN];
+typedef int sigjmp_buf[_JBLEN + 1];
+
 #elif defined(__arm__) && !defined(__ARM_ARCH_7K__)
 
 #include <machine/signal.h>

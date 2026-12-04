@@ -580,7 +580,8 @@ OS_ASSUME_NONNULL_END
 
 #ifdef __cplusplus
 extern "C++" {
-#if !(__has_include(<atomic>) && __has_extension(cxx_atomic))
+/* GCC has no cxx_atomic extension test, but its <atomic> is C++11 std::atomic */
+#if !(__has_include(<atomic>) && (__has_extension(cxx_atomic) || !defined(__clang__)))
 #error Cannot use inline os_unfair_lock without <atomic> and C++11 atomics
 #endif
 #include <atomic>

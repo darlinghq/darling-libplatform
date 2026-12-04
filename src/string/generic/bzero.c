@@ -27,7 +27,7 @@
 #include <platform/string_avx2.h>
 #endif
 
-#if !VARIANT_STATIC
+#if !VARIANT_STATIC && !defined(__ppc__)
 // to satisfy compiler-generated memset inside libplatform (e.g. makecontext)
 __attribute__((visibility("hidden")))
 void *
@@ -113,7 +113,8 @@ _platform_memset(void *b, int c, size_t len) {
 	return b;
 }
 
-#if VARIANT_STATIC
+// (the ppc slice has no assembly memset: this one is exported)
+#if VARIANT_STATIC || defined(__ppc__)
 void *
 memset(void *b, int c, size_t len) {
 	return _platform_memset(b, c, len);

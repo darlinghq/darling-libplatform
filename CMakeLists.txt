@@ -146,6 +146,11 @@ foreach (arch IN LISTS DARLING_ARCHS)
 	add_dependencies(platform_static_${arch} ranlib ${APPLE_TARGET_TRIPLET_PRIMARY}-ar lipo)
 endforeach ()
 darling_lipo_static_library_slices(platform_static ${DARLING_ARCHS})
+# the same for the ppc dyld (the C library names of the string functions are aliases its link adds)
+if (DARLING_PPC)
+	darling_ppc_static_library(platform_static SOURCES ${platform_ppc_sources}
+		DEFINITIONS -DVARIANT_STATIC COMPILE_OPTIONS -fvisibility=hidden)
+endif ()
 
 install(TARGETS platform DESTINATION libexec/darling/usr/lib/system)
 

@@ -37,7 +37,7 @@
 extern int __in_sigtramp;
 #endif /* __DYNAMIC_ */
 
-#if TARGET_OS_OSX || TARGET_OS_DRIVERKIT
+#if ((TARGET_OS_OSX || TARGET_OS_DRIVERKIT) && (defined(__LP64__) || defined(__i386__)))
 
 #if defined(__x86_64__) || defined(__i386__)
 
@@ -102,6 +102,7 @@ getmcontext(ucontext_t *uctx, void *sp)
 
 #elif defined(__arm64__)
 
+#include <sys/resource.h>
 #include <signal.h>
 #include <strings.h>
 #include <stdint.h>

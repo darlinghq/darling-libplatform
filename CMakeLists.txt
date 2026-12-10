@@ -126,7 +126,7 @@ add_circular(platform FAT PPC
 	PPC_SOURCES ${platform_ppc_sources}
 	# the C library names of the string functions (the Intel slices have them in assembly)
 	PPC_LINK_OPTIONS -alias_list ${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform.aliases -alias_list ${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform-ppc.aliases
-	SOURCES ${platform_sources}
+	SOURCES ${platform_sources} src/string/generic/memcmp_zero.c
 	OBJECTS ${platform_arch_objects}
 	LINK_FLAGS "-Wl,-alias_list,${CMAKE_CURRENT_SOURCE_DIR}/xcodeconfig/libplatform.aliases"
 	SIBLINGS system_kernel compiler_rt system_c system_dyld
@@ -160,6 +160,11 @@ if (ENABLE_TESTS)
 		tests/os_sync_wait_on_address.c
 	)
 	install(TARGETS os_sync_wait_on_address
+		DESTINATION libexec/darling/usr/libexec/test/platform)
+	add_darling_executable(platform_memcmp_zero_aligned8
+		tests/memcmp_zero_aligned8.c
+	)
+	install(TARGETS platform_memcmp_zero_aligned8
 		DESTINATION libexec/darling/usr/libexec/test/platform)
 	# In-prefix test; the ___bzero return-register quirk only exists in the x86_64 assembly.
 	if (TARGET_x86_64)

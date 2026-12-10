@@ -53,6 +53,7 @@
 #define _PLATFORM_OPTIMIZED_MEMCCPY 0
 #define _PLATFORM_OPTIMIZED_MEMCHR 0
 #define _PLATFORM_OPTIMIZED_MEMCMP 0
+#define _PLATFORM_OPTIMIZED_MEMCMP_ZERO_ALIGNED8 0
 #define _PLATFORM_OPTIMIZED_STRCHR 0
 #define _PLATFORM_OPTIMIZED_STRCMP 0
 #define _PLATFORM_OPTIMIZED_STRCPY 0
@@ -143,6 +144,10 @@ _platform_strnlen(const char *s, size_t maxlen);
 __OSX_AVAILABLE(10.14) __IOS_AVAILABLE(12.0) __TVOS_AVAILABLE(12.0) __WATCHOS_AVAILABLE(5.0)
 char *
 _platform_strstr(const char *s, const char *find);
+
+/* Test an eight-byte-aligned range for all zeros. Only the dylib exports this. */
+__OSX_AVAILABLE(13.0) __IOS_AVAILABLE(16.0) __TVOS_AVAILABLE(16.0) __WATCHOS_AVAILABLE(9.0)
+unsigned long _platform_memcmp_zero_aligned8(const void *s, size_t n);
 
 __END_DECLS
 

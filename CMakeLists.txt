@@ -176,6 +176,11 @@ if (ENABLE_TESTS)
 	endif ()
 endif ()
 
+# _simple_getenv() implements its own memcmp; without -fno-builtin the compiler
+# may recognise the loop and turn it into a memcmp() call, which does not exist
+# in the static (dyld) variant of this library.
+set_source_files_properties(src/simple/getenv.c PROPERTIES COMPILE_OPTIONS "-fno-builtin")
+
 # These files implement memset, memmove, memcmp and memchr themselves.
 # Without -fno-builtin the compiler may recognise their loops as those
 # very functions and turn them into calls to themselves.

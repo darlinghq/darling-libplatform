@@ -43,6 +43,17 @@
 #include <architecture/i386/asm_help.h>
 #include <os/tsd.h>
 
+/*
+ * Darling: architecture-282's asm_help.h makes LEAF open a CFI frame and
+ * FUNCTION_EPILOGUE (END) close it.  __setjmp ends with a plain ret and
+ * __longjmp with a tail jump, so they close their frame explicitly; with an
+ * older asm_help.h there is no UNWIND_EPILOGUE and no CFI at all, so the macro
+ * is empty and the generated code is unchanged.
+ */
+#ifndef UNWIND_EPILOGUE
+#define UNWIND_EPILOGUE
+#endif
+
 #define JB_RBX			0
 #define JB_RBP			8
 #define JB_RSP			16
@@ -86,7 +97,7 @@ LEAF(__setjmp, 0)
 
 	// return 0
 	xorl	%eax, %eax
-	ret
+	END(__setjmp)
 
 
 LEAF(__longjmp, 0)
@@ -122,4 +133,5 @@ LEAF(__longjmp, 0)
 	// Make sure DF is reset
 	cld
 
+	UNWIND_EPILOGUE
 	jmp		*%rsi

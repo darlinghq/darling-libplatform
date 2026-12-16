@@ -44,6 +44,17 @@
 
 #include <architecture/i386/asm_help.h>
 
+/*
+ * Darling: architecture-282's asm_help.h makes LEAF open a CFI frame and
+ * FUNCTION_EPILOGUE (END) close it.  The tail calls below leave their frame
+ * without going through END, so the frame is closed explicitly first.  With an
+ * older asm_help.h there is no UNWIND_EPILOGUE and no CFI at all, so the macro
+ * is empty and the generated code is unchanged.
+ */
+#ifndef UNWIND_EPILOGUE
+#define UNWIND_EPILOGUE
+#endif
+
 #define JB_RBX			0
 #define JB_RBP			8
 #define JB_RSP			16
@@ -66,8 +77,12 @@ LEAF(_sigsetjmp, 0)
 	// %esi is int savemask
 	movl	%esi, JB_SAVEMASK(%rdi) // jmpbuf[_JBLEN] = savemask;
 	cmpl	$0, %esi		// if savemask != 0
-	jne	_setjmp			 // setjmp(jmpbuf);
+	jne	L_sigsetjmp_setjmp	 // setjmp(jmpbuf);
 	jmp	L_do__setjmp		// else _setjmp(jmpbuf);
+
+L_sigsetjmp_setjmp:
+	UNWIND_EPILOGUE
+	jmp	_setjmp
 
 LEAF(_setjmp, 0)
 	pushq	%rdi			// Preserve the jmp_buf across the call
@@ -92,13 +107,18 @@ LEAF(_setjmp, 0)
 	addq	$40, %rsp			// restore %rsp
 
 L_do__setjmp:
+	UNWIND_EPILOGUE
 	BRANCH_EXTERN(__setjmp)
 
 LEAF(_siglongjmp, 0)
 	// %rdi is sigjmp_buf * jmpbuf;
 	cmpl	$0, JB_SAVEMASK(%rdi)      // if jmpbuf[_JBLEN] != 0
-	jne	_longjmp		//     longjmp(jmpbuf, var);
+	jne	L_siglongjmp_longjmp		//     longjmp(jmpbuf, var);
 	jmp	L_do__longjmp	       // else _longjmp(jmpbuf, var);
+
+L_siglongjmp_longjmp:
+	UNWIND_EPILOGUE
+	jmp	_longjmp
 
 LEAF(_longjmp, 0)
 	// %rdi is address of jmp_buf (saved context)

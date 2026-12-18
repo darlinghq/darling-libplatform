@@ -2,6 +2,7 @@
 #define __OS_SYNC_WAIT_ON_ADDRESS_H__
 
 #include <os/base.h>
+#include <os/clock.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -18,6 +19,14 @@ typedef uint32_t os_sync_wake_by_address_flags_t;
 OS_EXPORT
 int os_sync_wait_on_address(void *addr, uint64_t value, size_t size,
 		os_sync_wait_on_address_flags_t flags);
+
+OS_EXPORT
+int os_sync_wait_on_address_with_deadline(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags, os_clockid_t clockid, uint64_t deadline);
+
+OS_EXPORT
+int os_sync_wait_on_address_with_timeout(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags, os_clockid_t clockid, uint64_t timeout_ns);
 
 OS_EXPORT
 int os_sync_wake_by_address_any(void *addr, size_t size,

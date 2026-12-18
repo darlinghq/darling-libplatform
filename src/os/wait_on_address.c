@@ -23,20 +23,49 @@ ulock_op(void *addr, size_t size, uint32_t flags, uint32_t *op)
 	return true;
 }
 
-int
-os_sync_wait_on_address(void *addr, uint64_t value, size_t size,
-		os_sync_wait_on_address_flags_t flags)
+static int
+wait_on_address(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags, uint32_t extra_op, uint64_t timeout)
 {
 	uint32_t op;
 	if (!ulock_op(addr, size, flags, &op)) {
 		return -1;
 	}
-	int ret = __ulock_wait(op | ULF_NO_ERRNO, addr, value, 0);
+	int ret = __ulock_wait2(op | extra_op | ULF_NO_ERRNO, addr, value, timeout, 0);
 	if (ret < 0) {
 		errno = -ret;
 		return -1;
 	}
 	return ret;
+}
+
+int
+os_sync_wait_on_address(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags)
+{
+	return wait_on_address(addr, value, size, flags, 0, 0);
+}
+
+int
+os_sync_wait_on_address_with_timeout(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags, os_clockid_t clockid, uint64_t timeout_ns)
+{
+	if (clockid != OS_CLOCK_MACH_ABSOLUTE_TIME || timeout_ns == 0) {
+		errno = EINVAL;
+		return -1;
+	}
+	return wait_on_address(addr, value, size, flags, 0, timeout_ns);
+}
+
+int
+os_sync_wait_on_address_with_deadline(void *addr, uint64_t value, size_t size,
+		os_sync_wait_on_address_flags_t flags, os_clockid_t clockid, uint64_t deadline)
+{
+	if (clockid != OS_CLOCK_MACH_ABSOLUTE_TIME || deadline == 0) {
+		errno = EINVAL;
+		return -1;
+	}
+	return wait_on_address(addr, value, size, flags, ULF_DEADLINE, deadline);
 }
 
 static int

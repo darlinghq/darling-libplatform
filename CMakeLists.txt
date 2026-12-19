@@ -176,17 +176,47 @@ if (ENABLE_TESTS)
 	endif ()
 endif ()
 
-# _simple_getenv() implements its own memcmp; without -fno-builtin the compiler
-# may recognise the loop and turn it into a memcmp() call, which does not exist
-# in the static (dyld) variant of this library.
-set_source_files_properties(src/simple/getenv.c PROPERTIES COMPILE_OPTIONS "-fno-builtin")
-
-# These files implement memset, memmove, memcmp and memchr themselves.
-# Without -fno-builtin the compiler may recognise their loops as those
-# very functions and turn them into calls to themselves.
-set_source_files_properties(
+# Compile hot generic string/memory and OS primitives at -O2 in Debug builds
+# without overriding Release/RelWithDebInfo flags or setjmp/ucontext frames.
+set(platform_string_generic_sources
+	src/simple/getenv.c
+	src/string/arm64/static.c
 	src/string/generic/bzero.c
+	src/string/generic/ffsll.c
+	src/string/generic/flsll.c
+	src/string/generic/memccpy.c
 	src/string/generic/memchr.c
 	src/string/generic/memcmp.c
+	src/string/generic/memcmp_zero.c
 	src/string/generic/memmove.c
-	PROPERTIES COMPILE_OPTIONS "-fno-builtin")
+	src/string/generic/memset_pattern.c
+	src/string/generic/strchr.c
+	src/string/generic/strcmp.c
+	src/string/generic/strcpy.c
+	src/string/generic/strlcat.c
+	src/string/generic/strlcpy.c
+	src/string/generic/strlen.c
+	src/string/generic/strncmp.c
+	src/string/generic/strncpy.c
+	src/string/generic/strnlen.c
+	src/string/generic/strstr.c
+)
+set_source_files_properties(${platform_string_generic_sources} PROPERTIES
+	COMPILE_OPTIONS "$<$<OR:$<CONFIG:>,$<CONFIG:Debug>>:-O2>;-fno-builtin;-ffreestanding;-fno-strict-aliasing"
+)
+
+set(platform_hot_os_sources
+	src/atomics/init.c
+	src/atomics/common/MKGetTimeBaseInfo.c
+	src/cachecontrol/generic/cache.c
+	src/os/alloc_once.c
+	src/os/atomic.c
+	src/os/lock.c
+	src/os/semaphore.c
+	src/os/wait_on_address.c
+	src/simple/asl.c
+	src/simple/string_io.c
+)
+set_source_files_properties(${platform_hot_os_sources} PROPERTIES
+	COMPILE_OPTIONS "$<$<OR:$<CONFIG:>,$<CONFIG:Debug>>:-O2>;-fno-strict-aliasing"
+)

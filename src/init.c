@@ -21,15 +21,21 @@
  * @APPLE_LICENSE_HEADER_END@
  */
 
+#if __has_include(<AppleFeatures/AppleFeatures.h>)
+#include <AppleFeatures/AppleFeatures.h>
+#endif
 #include <TargetConditionals.h>
 #include <stdlib.h>
 #include <platform/string.h>
 #include <_libkernel_init.h>
+#include <_simple.h>
+#include "os/internal.h"
 
 struct ProgramVars; /* forward reference */
 
 extern void _simple_asl_init(const char *envp[], const struct ProgramVars *vars);
 extern void __pfz_setup(const char *apple[]);
+extern void __os_security_config_init(const char *apple[]);
 
 #if !VARIANT_STATIC
 static const struct _libkernel_string_functions _platform_string_functions = {
@@ -53,10 +59,15 @@ static const struct _libkernel_string_functions _platform_string_functions = {
 };
 #endif
 
+
+#if !VARIANT_STATIC
 void
 __libplatform_init(void *future_use __unused, const char *envp[],
 		const char *apple[], const struct ProgramVars *vars)
 {
+	__os_security_config_init(apple);
+
+
     /* In the Simulator, we just provide _simple for dyld */
 #if !TARGET_OS_SIMULATOR
     __pfz_setup(apple);
@@ -65,7 +76,6 @@ __libplatform_init(void *future_use __unused, const char *envp[],
     _simple_asl_init(envp, vars);
 #endif
 
-#if !VARIANT_STATIC
     __libkernel_platform_init(&_platform_string_functions);
-#endif
 }
+#endif

@@ -31,6 +31,7 @@ foreach (arch IN LISTS DARLING_ARCHS)
 			src/atomics/x86_64/pfz.S
 			src/atomics/x86_64/OSAtomic.S
 			src/string/x86_64/bzero.S
+			src/timingsafe/x86_64/timingsafe.c
 		)
 	elseif (arch STREQUAL "arm64")
 		set(platform_arch_sources
@@ -40,6 +41,7 @@ foreach (arch IN LISTS DARLING_ARCHS)
 			src/ucontext/arm64/getcontext.S
 			src/ucontext/arm64/_setcontext.S
 			src/string/arm64/string.c
+			src/timingsafe/arm64/timingsafe.c
 		)
 		# Optimized even when the tree isn't, and without builtins: its loops
 		# must not turn into calls to themselves.
@@ -69,17 +71,19 @@ set(platform_sources
 	src/atomics/init.c
 	src/atomics/common/MKGetTimeBaseInfo.c
 	src/cachecontrol/generic/cache.c
-	#src/introspection/introspection.c
 	src/os/alloc_once.c
 	src/os/atomic.c
 	src/os/lock.c
 	src/os/semaphore.c
-	src/os/wait_on_address.c
+	src/os/apt_private.c
+	src/os/script_config.c
+	src/os/security_config.c
 	src/setjmp/generic/setjmperr.c
 	src/setjmp/generic/sigaction.c
 	src/setjmp/generic/sigtramp.c
 	src/simple/asl.c
 	src/simple/getenv.c
+	src/simple/log_simple.c
 	src/simple/string_io.c
 	src/string/generic/bzero.c
 	src/string/generic/ffsll.c
@@ -111,6 +115,7 @@ set(platform_sources
 # ucontext routines, cache control) has no ppc version yet.
 set(platform_ppc_sources
 	${platform_sources}
+	src/string/generic/memcmp_zero.c
 	src/atomics/ppc/OSAtomic.c
 	src/atomics/ppc/atomic_8.c
 	src/cachecontrol/ppc/cache.c

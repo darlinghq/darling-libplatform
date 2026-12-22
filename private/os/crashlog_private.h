@@ -37,10 +37,10 @@ __ptrcheck_abi_assume_single()
  * Note they will not always do so: for example, system policy might allow such signal
  * handler dispatch if a security feature is disabled.
  */
-// Darling: %c0 with "i", because open source clang rejects "p" with an immediate.
+// Darling: %c0 with "i", because open source clang rejects "p" with an immediate. The cast avoids sign extension.
 #if defined(__x86_64__)
 #define os_fatal_trap(code)		({ \
-	__asm__ volatile ("ud1l %c0(%%eax), %%eax" : : "i"(code)); \
+	__asm__ volatile ("ud1l %c0(%%eax), %%eax" : : "i"((unsigned int)(code))); \
 	__builtin_unreachable(); \
 })
 #elif __has_builtin(__builtin_arm_trap)

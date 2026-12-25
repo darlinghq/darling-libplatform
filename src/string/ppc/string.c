@@ -1,10 +1,10 @@
 /*
  * Copyright (C) 2026 Lubos Dolezel
  *
- * memmove, memset, memset_pattern4/8/16 and bzero for the ppc slice.
+ * memmove, memcmp, memset, memset_pattern4/8/16 and bzero for the ppc slice.
  *
- * The generic versions move four bytes per loop step and build memset
- * from memmove calls. A ppc program runs translated, where every guest
+ * The generic versions move four bytes per loop step (memcmp compares one)
+ * and build memset from memmove calls. A ppc program runs translated, where every guest
  * load and store costs a host instruction sequence of its own and every
  * loop step a compare and a branch, so they were 20 to 50 times slower
  * than the same calls of an x86_64 program. These move 32 bytes per step:
@@ -137,6 +137,53 @@ _platform_memmove(void *dst, const void *src, size_t length)
 	return dst;
 }
 
+/* The first bytes that differ, of two words that do; big-endian, so the
+   first byte in memory is the highest. */
+static inline int word_difference(uint32_t a, uint32_t b)
+{
+	int shift = 24 - (__builtin_clz(a ^ b) & 24);
+	return (int)((a >> shift) & 0xff) - (int)((b >> shift) & 0xff);
+}
+
+int
+_platform_memcmp(const void *s1, const void *s2, size_t n)
+{
+	const unsigned char *p = s1, *q = s2;
+	/* 32 bytes per step, one test for all of them; a step that finds a
+	   difference leaves it to the loop below. */
+	while (n >= 32) {
+		uint32_t d = LOAD(p) ^ LOAD(q);
+		d |= LOAD(p + 4) ^ LOAD(q + 4);
+		d |= LOAD(p + 8) ^ LOAD(q + 8);
+		d |= LOAD(p + 12) ^ LOAD(q + 12);
+		d |= LOAD(p + 16) ^ LOAD(q + 16);
+		d |= LOAD(p + 20) ^ LOAD(q + 20);
+		d |= LOAD(p + 24) ^ LOAD(q + 24);
+		d |= LOAD(p + 28) ^ LOAD(q + 28);
+		if (d != 0)
+			break;
+		p += 32;
+		q += 32;
+		n -= 32;
+	}
+	while (n >= 4) {
+		uint32_t a = LOAD(p), b = LOAD(q);
+		if (a != b)
+			return word_difference(a, b);
+		p += 4;
+		q += 4;
+		n -= 4;
+	}
+	while (n > 0) {
+		if (*p != *q)
+			return *p - *q;
+		p++;
+		q++;
+		n--;
+	}
+	return 0;
+}
+
 /* Fills [b, b + len) with the word v, whose bytes are the same: b need not
    be aligned. */
 static inline void fill_bytes(unsigned char *b, uint32_t v, size_t len)
@@ -241,5 +288,19 @@ _platform_memset_pattern16(void *b, const void *pattern16, size_t len)
 	const unsigned char *p = pattern16;
 	fill16(b, LOAD(p), LOAD(p + 4), LOAD(p + 8), LOAD(p + 12), len);
 }
+
+#if VARIANT_STATIC
+int
+memcmp(const void *s1, const void *s2, size_t n)
+{
+	return _platform_memcmp(s1, s2, n);
+}
+
+int
+bcmp(const void *s1, const void *s2, size_t n)
+{
+	return _platform_memcmp(s1, s2, n);
+}
+#endif
 
 #endif

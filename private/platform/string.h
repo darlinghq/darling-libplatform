@@ -34,8 +34,8 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-/* arm64 has its own (src/string/arm64/string.c). */
-#if defined(__arm64__)
+/* arm64 and ppc have their own (src/string/arm64/string.c, src/string/ppc/string.c). */
+#if defined(__arm64__) || defined(__ppc__)
 #define _PLATFORM_OPTIMIZED_BZERO 1
 #define _PLATFORM_OPTIMIZED_MEMMOVE 1
 #define _PLATFORM_OPTIMIZED_MEMSET 1

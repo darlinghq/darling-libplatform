@@ -2,13 +2,14 @@
  * Copyright (C) 2026 Darling Developers
  *
  * The plain names for the static library (dyld links it), as the generic
- * versions give them in theirs. src/string/arm64/string.c is built into
- * the 64-bit objects without VARIANT_STATIC, so these live here.
+ * versions give them in theirs. src/string/arm64/string.c (and
+ * src/string/ppc/string.c) are built without VARIANT_STATIC, so these
+ * live here.
  */
 
 #include <platform/string.h>
 
-#if defined(__arm64__) && VARIANT_STATIC
+#if (defined(__arm64__) || defined(__ppc__)) && VARIANT_STATIC
 
 void *
 memmove(void *dst, const void *src, size_t length)

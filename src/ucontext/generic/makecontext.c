@@ -66,7 +66,7 @@
  * required by the standard */
 #define CONFORMANCE_SPECIFIC_HACK 1
 
-#if ((TARGET_OS_OSX || TARGET_OS_DRIVERKIT) && (defined(__LP64__) || defined(__i386__)))
+#if ((TARGET_OS_OSX || TARGET_OS_DRIVERKIT) && (defined(__LP64__) || defined(__i386__) || defined(__ppc__)))
 
 #if defined(__x86_64__) || defined(__i386__)
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"

@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/libplatform/tree/libplatform-254.80.2
+https://github.com/apple-oss-distributions/libplatform/tree/libplatform-375.120.2
 
 ## Updating Source
 

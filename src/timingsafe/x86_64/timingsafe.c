@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2004-2016 Apple Inc. All rights reserved.
+ * Copyright (c) 2024 Apple Computer, Inc. All rights reserved.
  *
  * @APPLE_LICENSE_HEADER_START@
  *
@@ -20,25 +20,8 @@
  *
  * @APPLE_LICENSE_HEADER_END@
  */
+#include "timingsafe.h"
 
-#ifndef _OSATOMIC_PRIVATE_H_
-#define _OSATOMIC_PRIVATE_H_
+timingsafe_token_t timingsafe_enable_if_supported(void) { return 0; }
 
-#include <sys/cdefs.h>
-
-#if __has_include(<libkern/OSAtomicDeprecated.h>) && \
-		__has_include(<libkern/OSSpinLockDeprecated.h>) && \
-		__has_include(<libkern/OSAtomicQueue.h>)
-
-
-#include <libkern/OSAtomicDeprecated.h>
-#include <libkern/OSSpinLockDeprecated.h>
-#include <libkern/OSAtomicQueue.h>
-
-#else
-
-#include_next <libkern/OSAtomic.h>
-
-#endif
-
-#endif // _OSATOMIC_PRIVATE_H_
+void timingsafe_restore_if_supported(timingsafe_token_t token) { (void)token; }

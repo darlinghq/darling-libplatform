@@ -149,8 +149,16 @@ __OSX_AVAILABLE(10.14) __IOS_AVAILABLE(12.0) __TVOS_AVAILABLE(12.0) __WATCHOS_AV
 char *
 _platform_strstr(const char *s, const char *find);
 
-/* Test an eight-byte-aligned range for all zeros. Only the dylib exports this. */
-__OSX_AVAILABLE(13.0) __IOS_AVAILABLE(16.0) __TVOS_AVAILABLE(16.0) __WATCHOS_AVAILABLE(9.0)
+/*
+ * memcmp_zero_aligned8() checks whether string s of n bytes contains all
+ * zeros.  Address and size of the string s must be 8 byte-aligned.  Returns 0
+ * if true, 1 otherwise. Also returns 0 if n is 0.
+ *
+ * Based on xnu's memcmp_zero_ptr_aligned().
+ *
+ * No implementation is provided in the static variant.
+ */
+__SPI_AVAILABLE(macos(13.0), ios(16.0), tvos(16.0), watchos(9.0), bridgeos(7.0))
 unsigned long _platform_memcmp_zero_aligned8(const void *s, size_t n);
 
 __END_DECLS

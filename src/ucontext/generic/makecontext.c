@@ -416,7 +416,78 @@ error:
 	return;
 }
 
-#endif /* arm64 || x86_64 || i386 */
+#elif defined(__ppc__)
+
+#include <stddef.h>
+#include <stdint.h>
+#include "../ppc/_ucontext_ppc.h"
+
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r10) - offsetof(struct __darwin_mcontext, __ss.__r3) == 7 * sizeof(uint32_t), "r3..r10 contiguous");
+
+extern void _ctx_start(void);
+
+__attribute__((visibility("hidden")))
+void
+_ctx_done(ucontext_t *ucp)
+{
+	if (ucp->uc_link == NULL) {
+		_exit(0);
+	} else {
+		ucp->uc_mcsize = 0;
+		setcontext((const ucontext_t *)ucp->uc_link);
+		__builtin_trap();
+	}
+}
+
+void
+makecontext(ucontext_t *ucp, void (*start)(), int argc, ...)
+{
+	if (ucp == NULL)
+		return;
+	if (ucp->uc_stack.ss_sp == NULL || argc < 0 || argc > NCARGS) {
+		ucp->uc_mcsize = 0;
+		return;
+	}
+
+	uintptr_t base = (uintptr_t)ucp->uc_stack.ss_sp;
+	uintptr_t top = (base + ucp->uc_stack.ss_size) & ~(uintptr_t)15;
+	int param_slots = (argc < 8) ? 8 : argc;
+	size_t frame_size = (24 + (size_t)param_slots * sizeof(uint32_t) + 15) & ~(size_t)15;
+	if (top <= base || (top - base) < frame_size) {
+		ucp->uc_mcsize = 0;
+		return;
+	}
+
+	uintptr_t sp = top - frame_size;
+	*(uint32_t *)sp = 0;
+	*(uint32_t *)(sp + 8) = 0;
+
+#if CONFORMANCE_SPECIFIC_HACK
+	ucp->uc_mcontext = (mcontext_t)&ucp->__mcontext_data;
+#endif
+	mcontext_t mc = ucp->uc_mcontext;
+	uint32_t *regs = &mc->__ss.__r3;
+	uint32_t *stack_args = (uint32_t *)(sp + 24);
+
+	va_list ap;
+	va_start(ap, argc);
+	for (int i = 0; i < argc; i++) {
+		uint32_t val = (uint32_t)va_arg(ap, int);
+		if (i < 8)
+			regs[i] = val;
+		else
+			stack_args[i] = val;
+	}
+	va_end(ap);
+
+	mc->__ss.__r1 = (uint32_t)sp;
+	mc->__ss.__srr0 = (uint32_t)(uintptr_t)_ctx_start;
+	mc->__ss.__lr = 0;
+	mc->__ss.__r30 = (uint32_t)(uintptr_t)start;
+	mc->__ss.__r31 = (uint32_t)(uintptr_t)ucp;
+}
+
+#endif /* arm64 || x86_64 || i386 || ppc */
 
 #else /* TARGET_OS_OSX || TARGET_OS_DRIVERKIT */
 

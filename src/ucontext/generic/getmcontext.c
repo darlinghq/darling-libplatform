@@ -37,9 +37,9 @@
 extern int __in_sigtramp;
 #endif /* __DYNAMIC_ */
 
-#if ((TARGET_OS_OSX || TARGET_OS_DRIVERKIT) && (defined(__LP64__) || defined(__i386__)))
+#if ((TARGET_OS_OSX || TARGET_OS_DRIVERKIT) && (defined(__LP64__) || defined(__i386__) || defined(__ppc__)))
 
-#if defined(__x86_64__) || defined(__i386__)
+#if defined(__x86_64__) || defined(__i386__) || defined(__ppc__)
 
 #include <sys/resource.h>
 #include <stddef.h>
@@ -54,6 +54,24 @@ extern int __sigaltstack(const stack_t * __restrict, stack_t * __restrict);
 #ifdef __DYNAMIC__
 extern int __in_sigtramp;
 #endif /* __DYNAMIC_ */
+
+#if defined(__ppc__)
+#include "../ppc/_ucontext_ppc.h"
+_Static_assert(offsetof(ucontext_t, uc_mcontext) == UC_MCONTEXT, "uc_mcontext");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__srr0) == MC_SRR0, "__srr0");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r1) == MC_R1, "__r1");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r2) == MC_R2, "__r2");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r3) == MC_R3, "__r3");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r10) == MC_R10, "__r10");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r13) == MC_R13, "__r13");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r30) == MC_R30, "__r30");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__r31) == MC_R31, "__r31");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__cr) == MC_CR, "__cr");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__lr) == MC_LR, "__lr");
+_Static_assert(offsetof(struct __darwin_mcontext, __fs.__fpregs[14]) == MC_F14, "__fpregs[14]");
+_Static_assert(offsetof(struct __darwin_mcontext, __fs.__fpscr_pad) == MC_FPSCR_PAD, "__fpscr_pad");
+_Static_assert((offsetof(struct __darwin_mcontext, __fs.__fpscr_pad) % 8) == 0, "__fpscr_pad align");
+#endif
 
 __attribute__((visibility("hidden")))
 mcontext_t

@@ -30,6 +30,104 @@ __setcontext:
 	lfd	f31, (MC_F14 + 17*8)(r11)
 	mtfsf	0xff, f0
 
+	/* The vector registers that the context holds: v20-v31 of getcontext(), or all of a signal's context, whose
+	 * uc_mcsize leaves the vector state out if the code it interrupted had not used AltiVec. */
+	lbz	r4, COMMPAGE_ALTIVEC(0)
+	cmpwi	r4, 0
+	beq	4f
+	lwz	r4, MC_VRSAVE(r11)
+	mtspr	VRSAVE, r4
+	lwz	r4, UC_MCSIZE(r3)
+	cmplwi	r4, MC_SIZE
+	blt	4f
+	lwz	r7, MC_VRVALID(r11)
+	cmpwi	r7, 0
+	beq	4f
+
+	/* through an aligned buffer on the stack: v0-v31, then the VSCR */
+	stwu	r1, -(33*16 + 32)(r1)
+	li	r0, 33*4
+	mtctr	r0
+	addi	r5, r11, MC_VR0 - 4
+	addi	r6, r1, 32 - 4
+1:	lwzu	r0, 4(r5)
+	stwu	r0, 4(r6)
+	bdnz	1b
+	addi	r4, r1, 32
+	li	r5, 32*16
+	lvx	v0, r5, r4
+	mtvscr	v0
+	addi	r4, r1, 32 + 20*16
+	li	r5, 0*16
+	lvx	v20, r5, r4
+	li	r5, 1*16
+	lvx	v21, r5, r4
+	li	r5, 2*16
+	lvx	v22, r5, r4
+	li	r5, 3*16
+	lvx	v23, r5, r4
+	li	r5, 4*16
+	lvx	v24, r5, r4
+	li	r5, 5*16
+	lvx	v25, r5, r4
+	li	r5, 6*16
+	lvx	v26, r5, r4
+	li	r5, 7*16
+	lvx	v27, r5, r4
+	li	r5, 8*16
+	lvx	v28, r5, r4
+	li	r5, 9*16
+	lvx	v29, r5, r4
+	li	r5, 10*16
+	lvx	v30, r5, r4
+	li	r5, 11*16
+	lvx	v31, r5, r4
+	andi.	r0, r7, VRS_NONVOLATILE
+	cmplw	r0, r7
+	beq	3f
+	addi	r4, r1, 32
+	li	r5, 0*16
+	lvx	v0, r5, r4
+	li	r5, 1*16
+	lvx	v1, r5, r4
+	li	r5, 2*16
+	lvx	v2, r5, r4
+	li	r5, 3*16
+	lvx	v3, r5, r4
+	li	r5, 4*16
+	lvx	v4, r5, r4
+	li	r5, 5*16
+	lvx	v5, r5, r4
+	li	r5, 6*16
+	lvx	v6, r5, r4
+	li	r5, 7*16
+	lvx	v7, r5, r4
+	li	r5, 8*16
+	lvx	v8, r5, r4
+	li	r5, 9*16
+	lvx	v9, r5, r4
+	li	r5, 10*16
+	lvx	v10, r5, r4
+	li	r5, 11*16
+	lvx	v11, r5, r4
+	li	r5, 12*16
+	lvx	v12, r5, r4
+	li	r5, 13*16
+	lvx	v13, r5, r4
+	li	r5, 14*16
+	lvx	v14, r5, r4
+	li	r5, 15*16
+	lvx	v15, r5, r4
+	li	r5, 16*16
+	lvx	v16, r5, r4
+	li	r5, 17*16
+	lvx	v17, r5, r4
+	li	r5, 18*16
+	lvx	v18, r5, r4
+	li	r5, 19*16
+	lvx	v19, r5, r4
+3:	addi	r1, r1, 33*16 + 32
+4:
 	lwz	r0, MC_CR(r11)
 	mtcrf	0xff, r0
 	lwz	r0, MC_LR(r11)

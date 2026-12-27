@@ -70,6 +70,12 @@ _Static_assert(offsetof(struct __darwin_mcontext, __ss.__cr) == MC_CR, "__cr");
 _Static_assert(offsetof(struct __darwin_mcontext, __ss.__lr) == MC_LR, "__lr");
 _Static_assert(offsetof(struct __darwin_mcontext, __fs.__fpregs[14]) == MC_F14, "__fpregs[14]");
 _Static_assert(offsetof(struct __darwin_mcontext, __fs.__fpscr_pad) == MC_FPSCR_PAD, "__fpscr_pad");
+_Static_assert(offsetof(ucontext_t, uc_mcsize) == UC_MCSIZE, "uc_mcsize");
+_Static_assert(offsetof(struct __darwin_mcontext, __ss.__vrsave) == MC_VRSAVE, "__vrsave");
+_Static_assert(offsetof(struct __darwin_mcontext, __vs.__save_vr) == MC_VR0, "__save_vr");
+_Static_assert(offsetof(struct __darwin_mcontext, __vs.__save_vscr) == MC_VSCR, "__save_vscr");
+_Static_assert(offsetof(struct __darwin_mcontext, __vs.__save_vrvalid) == MC_VRVALID, "__save_vrvalid");
+_Static_assert(sizeof(struct __darwin_mcontext) == MC_SIZE, "struct __darwin_mcontext");
 _Static_assert((offsetof(struct __darwin_mcontext, __fs.__fpscr_pad) % 8) == 0, "__fpscr_pad align");
 #endif
 

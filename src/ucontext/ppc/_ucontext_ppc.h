@@ -36,8 +36,23 @@
 #define MC_R31          0xa4
 #define MC_CR           0xa8
 #define MC_LR           0xb0
+#define MC_VRSAVE       0xbc
 
 #define MC_F14          0x130
 #define MC_FPSCR_PAD    0x1c0
+
+/* The vector state, which is only word aligned. */
+#define MC_VR0          0x1c8
+#define MC_VR20         (MC_VR0 + 20*16)
+#define MC_VSCR         0x3c8
+#define MC_VRVALID      0x3e8
+#define MC_SIZE         0x408
+
+#define UC_MCSIZE       0x18
+/* v20-v31, the nonvolatile registers, in VRSAVE and __save_vrvalid (v0 is the most significant bit) */
+#define VRS_NONVOLATILE 0x0fff
+/* The commpage's byte that is not zero if the processor has AltiVec (<machine/cpu_capabilities.h>) */
+#define COMMPAGE_ALTIVEC (-32768 + 0x24)
+#define VRSAVE          256
 
 #endif /* _UCONTEXT_PPC_H_ */

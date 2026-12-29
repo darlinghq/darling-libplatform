@@ -59,4 +59,30 @@ memset_pattern16(void *b, const void *pattern16, size_t len)
 	_platform_memset_pattern16(b, pattern16, len);
 }
 
+#if defined(__arm64__)
+int
+memcmp(const void *s1, const void *s2, size_t n)
+{
+	return _platform_memcmp(s1, s2, n);
+}
+
+int
+bcmp(const void *s1, const void *s2, size_t n)
+{
+	return _platform_memcmp(s1, s2, n);
+}
+
+int
+strcmp(const char *s1, const char *s2)
+{
+	return _platform_strcmp(s1, s2);
+}
+
+int
+strncmp(const char *s1, const char *s2, size_t n)
+{
+	return _platform_strncmp(s1, s2, n);
+}
+#endif
+
 #endif

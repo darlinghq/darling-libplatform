@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017 Apple Inc. All rights reserved.
+ * Copyright (c) 2025 Apple Inc. All rights reserved.
  *
  * @APPLE_APACHE_LICENSE_HEADER_START@
  *
@@ -18,10 +18,8 @@
  * @APPLE_APACHE_LICENSE_HEADER_END@
  */
 
-#ifndef __OS_LOCK_PRIVATE_UNFAIR_LOCK_INIT__
-#define __OS_LOCK_PRIVATE_UNFAIR_LOCK_INIT__
+#include <os/script_config_private.h>
 
-
-#include_next <os/lock.h>
-
-#endif // __OS_LOCK_PRIVATE_UNFAIR_LOCK_INIT__
+__attribute__((section("__DATA,__script_config")))
+__attribute__((aligned(OS_SCRIPT_CONFIG_STORAGE_SIZE)))
+uint8_t os_script_config_storage[OS_SCRIPT_CONFIG_STORAGE_SIZE];

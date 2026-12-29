@@ -21,7 +21,61 @@
 #ifndef __OS_CRASHLOG_PRIVATE__
 #define __OS_CRASHLOG_PRIVATE__
 
+#if __has_include(<ptrcheck.h>)
+#include <ptrcheck.h>
+__ptrcheck_abi_assume_single()
+#endif /* __has_include(<ptrcheck.h>) */
+
 #include <os/base_private.h>
+
+/*
+ * Expresses a trap that cannot be caught by signal handlers under some system configurations.
+ * It's the caller's responsibility to pass a `code` that the system recognizes as
+ * an unrecoverable trap (see `os_trap_code` below and `user_brk_label_range_descriptor` in xnu).
+ * Normal traps will throw a SIGTRAP/SIGABRT, and signal handlers can choose to catch and
+ * continue execution. By contrast, fatal traps can elide signal/exception handler dispatch.
+ * Note they will not always do so: for example, system policy might allow such signal
+ * handler dispatch if a security feature is disabled.
+ */
+// Darling: %c0 with "i", because open source clang rejects "p" with an immediate. The cast avoids sign extension.
+#if defined(__x86_64__)
+#define os_fatal_trap(code)		({ \
+	__asm__ volatile ("ud1l %c0(%%eax), %%eax" : : "i"((unsigned int)(code))); \
+	__builtin_unreachable(); \
+})
+#elif __has_builtin(__builtin_arm_trap)
+#define os_fatal_trap(code) ({ \
+	__builtin_arm_trap(code); \
+	__builtin_unreachable(); \
+})
+#elif defined(__arm64__)
+#define os_fatal_trap(code)		({ \
+	__asm__ volatile ("brk #%0" : : "i"(code)); \
+	__builtin_unreachable(); \
+})
+#else
+#define os_fatal_trap(code) \
+	__builtin_trap();
+#endif
+
+/*
+ * Trap codes that are wired up to be unrecoverable to
+ * the calling process when triggered under some system configurations.
+ * (See `USER_BRK_DESCRIPTOR_DEFINE` usages in xnu.)
+ * Note these ranges are inclusive.
+ */
+__enum_decl(os_trap_code_t, unsigned short, {
+	/* Runtimes defined       : [0xB000 ~ 0xBFFF] */
+	OS_TRAP_HARD_START        = 0xB000,
+	OS_TRAP_HARD_GENERIC      = 0xB001, /* Fatal abort without a specific subsystem available */
+	OS_TRAP_HARD_FOUNDATION   = 0xB002, /* Foundation/CoreFoundation Runtime hard asserts */
+	OS_TRAP_HARD_END          = 0xBFFF,
+
+	/* PTRAUTH                : [0xC470 ~ 0xC473] <ARM only> */
+	OS_TRAP_PAC_START         = 0xC470,
+	OS_TRAP_PAC_END           = 0xC473,
+});
+
 
 #if __has_include(<CrashReporterClient.h>)
 #include <CrashReporterClient.h>
@@ -78,7 +132,7 @@
 			".indirect_symbol _gCRAnnotations\n\t" \
 			".long 0\n\t" \
 			".previous" \
-			::	[_msgo] "i" (__builtin_offsetof(typeof(gCRAnnotations), message)), \
+			::	[_msgo] "i" (__builtin_offsetof(__typeof__(gCRAnnotations), message)), \
 				[_msg] "i" (("" msg)), \
 				## __VA_ARGS__); })
 
@@ -86,7 +140,7 @@
 		__os_set_crash_log_cause_and_message_impl(msg, \
 				register long _ac asm("r8") = (long)(ac), \
 				"strd	%[_ac], r9, [r10, %[_aco]]\n\t", \
-				[_aco] "i" (__builtin_offsetof(typeof(gCRAnnotations), abort_cause)), \
+				[_aco] "i" (__builtin_offsetof(__typeof__(gCRAnnotations), abort_cause)), \
 				[_ac] "r" (_ac))
 #define _os_set_crash_log_message(msg) \
 			__os_set_crash_log_cause_and_message_impl(msg, (void)0, "")
@@ -103,8 +157,8 @@
 			"str	x20, [x21, %[_msgo]]\n\t" \
 			set_cause \
 			"ldp	x20, x21, [sp], #16" \
-			::	[_cr] "i" (&gCRAnnotations), \
-				[_msgo] "i" (__builtin_offsetof(typeof(gCRAnnotations), message)), \
+			::	[_cr] "i" ((void * __single)&gCRAnnotations), \
+				[_msgo] "i" (__builtin_offsetof(__typeof__(gCRAnnotations), message)), \
 				[_msg] "i" (("" msg)), \
 				## __VA_ARGS__); })
 
@@ -118,7 +172,7 @@
 		__os_set_crash_log_cause_and_message_impl(msg, \
 				register uint64_t _ac asm("x8") = __os_set_crash_log_cast_ac(ac), \
 				"str	%[_ac], [x21, %[_aco]]\n\t", \
-				[_aco] "i" (__builtin_offsetof(typeof(gCRAnnotations), abort_cause)), \
+				[_aco] "i" (__builtin_offsetof(__typeof__(gCRAnnotations), abort_cause)), \
 				[_ac] "r" (_ac))
 #define _os_set_crash_log_message(msg) \
 			__os_set_crash_log_cause_and_message_impl(msg, (void)0, "")
@@ -155,7 +209,7 @@
  *             my_other_type_t other OS_UNUSED, long code)
  *     {
  *         _os_set_crash_log_cause_and_message(code, "object is corrupt");
- *         __builtin_trap();
+ *         os_fatal_trap(OS_TRAP_HARD_GENERIC);
  *     }
  * </code>
  *
@@ -208,7 +262,7 @@
 #define OS_BUG_INTERNAL(ac, lib, msg) ({ \
 		_os_set_crash_log_cause_and_message(ac, "BUG IN " lib ": " msg); \
 		os_prevent_tail_call_optimization(); \
-		__builtin_trap(); \
+		os_fatal_trap(OS_TRAP_HARD_GENERIC); \
 })
 
 /*!
@@ -229,7 +283,7 @@
 #define OS_BUG_CLIENT(ac, lib, msg) ({ \
 		_os_set_crash_log_cause_and_message(ac, "BUG IN CLIENT OF " lib ": " msg); \
 		os_prevent_tail_call_optimization(); \
-		__builtin_trap(); \
+		os_fatal_trap(OS_TRAP_HARD_GENERIC); \
 })
 
 #endif // __OS_CRASHLOG_PRIVATE__

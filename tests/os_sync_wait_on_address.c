@@ -89,14 +89,14 @@ main(void)
 	CHECK(os_sync_wake_by_address_any(NULL, 4, 0) == -1 && errno == EINVAL);
 	CHECK(os_sync_wake_by_address_any(&val32, 2, 0) == -1 && errno == EINVAL);
 	CHECK(os_sync_wake_by_address_any(&val32, 4, 0x2) == -1 && errno == EINVAL);
-	CHECK(os_sync_wake_by_address_any(misalign4, 4, 0) == -1 && errno == EINVAL);
-	CHECK(os_sync_wake_by_address_any(misalign8, 8, 0) == -1 && errno == EINVAL);
+	CHECK(os_sync_wake_by_address_any(misalign4, 4, 0) == -1 && errno == ENOENT);
+	CHECK(os_sync_wake_by_address_any(misalign8, 8, 0) == -1 && errno == ENOENT);
 
 	CHECK(os_sync_wake_by_address_all(NULL, 4, 0) == -1 && errno == EINVAL);
 	CHECK(os_sync_wake_by_address_all(&val32, 2, 0) == -1 && errno == EINVAL);
 	CHECK(os_sync_wake_by_address_all(&val32, 4, 0x2) == -1 && errno == EINVAL);
-	CHECK(os_sync_wake_by_address_all(misalign4, 4, 0) == -1 && errno == EINVAL);
-	CHECK(os_sync_wake_by_address_all(misalign8, 8, 0) == -1 && errno == EINVAL);
+	CHECK(os_sync_wake_by_address_all(misalign4, 4, 0) == -1 && errno == ENOENT);
+	CHECK(os_sync_wake_by_address_all(misalign8, 8, 0) == -1 && errno == ENOENT);
 
 	/* Zero waiters returns -1 with errno == ENOENT. */
 	CHECK(os_sync_wake_by_address_any(&val32, sizeof(val32), OS_SYNC_WAKE_BY_ADDRESS_NONE) == -1 && errno == ENOENT);
